@@ -120,3 +120,72 @@ button.category-tile:nth-child(4n+2)>span{background:#edf8f4!important}button.ca
 button.category-tile>b{display:block!important;width:100%;font-size:12px!important;font-weight:700!important;color:#293e3d!important;line-height:1.5!important}
 button.category-tile>small{display:block!important;width:100%;margin-top:3px!important;font-size:9px!important;color:#92999a!important;line-height:1.5!important}
 @media(max-width:760px){.category-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}button.category-tile{min-height:98px!important;padding:10px 11px!important;border-radius:14px!important}button.category-tile>b{font-size:11px!important}button.category-tile>small{font-size:9px!important}}
+
+
+/* PharmaNex — calm clinical palette and refined controls */
+:root{
+ --ink:#18343c;--muted:#748b90;--line:#e1e9e9;--surface:#ffffff;--bg:#f3f7f7;
+ --green:#167d78;--teal:#167d78;--navy:#123640;--accent:#168b83;
+ --shadow:0 10px 28px rgba(22,58,65,.07)
+}
+body{background:#f3f7f7;color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,#102f3a 0%,#164b50 100%)}
+.brand-mark{background:linear-gradient(145deg,#d8f3ed,#a9ddd2);color:#145b59}
+.nav-item{border-radius:13px;transition:background .18s,transform .18s}
+.nav-item:hover{background:#ffffff12;transform:translateX(-2px)}
+.nav-item.active{background:linear-gradient(100deg,#1a827c55,#ffffff0b);box-shadow:inset -3px 0 #70d0c0}
+.nav-item.active,.nav-item:hover{color:#fff}
+.topbar{background:#ffffffdf;border-bottom-color:#e2ebeb}
+.icon-btn,.lang-btn{border-radius:12px;background:#fff;border-color:#dfe9e8;transition:.18s}
+.icon-btn:hover,.lang-btn:hover{border-color:#8ccbc1;background:#f1faf8}
+.hero{background:linear-gradient(118deg,#123a46 0%,#176b6a 62%,#278c82 100%);box-shadow:0 18px 42px rgba(19,82,82,.16);border-radius:24px}
+.hero h1 span{color:#a9e6d8}
+.hero .primary-btn{background:#e4f7f1;color:#14564f;border-radius:13px;box-shadow:0 7px 18px #082c2a26}
+.primary-btn{border-radius:13px;background:#167d78;color:#fff;box-shadow:0 6px 15px rgba(22,125,120,.15);transition:transform .18s,box-shadow .18s}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(22,125,120,.22)}
+.home-search{border:1px solid #dfe9e8;border-radius:17px;background:#fff;box-shadow:0 8px 22px rgba(24,52,60,.045);transition:.18s}
+.home-search:hover{border-color:#8dcac0;box-shadow:0 10px 25px rgba(22,125,120,.09)}
+.home-search>span{color:#197f79}
+.home-search kbd{background:#eaf6f3;color:#176d67;border-radius:9px}
+.home-shortcuts{gap:11px}
+.shortcut-btn{appearance:none;-webkit-appearance:none;border:1px solid #dfe9e8!important;background:#fff!important;color:#31535a!important;border-radius:13px!important;box-shadow:0 5px 15px rgba(24,52,60,.045)!important;font-weight:700;transition:.18s}
+.shortcut-btn:hover{background:#eff8f6!important;border-color:#9bcfc7!important;color:#176d67!important;transform:translateY(-2px)}
+.section-heading h2{color:#183d43}
+.section-heading .eyebrow{color:#6e9995}
+.category-tiles{gap:11px}
+button.category-tile{appearance:none!important;-webkit-appearance:none!important;background:#fff!important;border:1px solid #e1eaea!important;border-radius:16px!important;box-shadow:0 5px 17px rgba(21,57,62,.045)!important;color:#25474c!important;transition:transform .18s,border-color .18s,box-shadow .18s!important}
+button.category-tile:hover{transform:translateY(-3px)!important;border-color:#9acfc7!important;box-shadow:0 12px 22px rgba(22,125,120,.09)!important}
+button.category-tile>span{background:#e8f5f2!important;color:#187d76!important;border-radius:11px!important}
+button.category-tile:nth-child(4n+2)>span{background:#edf2fa!important;color:#5475a7!important}
+button.category-tile:nth-child(4n+3)>span{background:#f0eff9!important;color:#7770a9!important}
+button.category-tile:nth-child(4n)>span{background:#f3f5e9!important;color:#71834e!important}
+button.category-tile>b{color:#25474c!important;font-weight:700!important}
+button.category-tile>small{color:#83999a!important}
+.feature-card,.module-panel{border-radius:17px;border-color:#e1eaea;box-shadow:0 8px 22px rgba(21,57,62,.045)}
+.feature-card:hover{border-color:#9acfc7;box-shadow:0 13px 28px rgba(22,125,120,.09)}
+.feature-icon.mint{background:#e5f5f0;color:#167d78}
+.feature-icon.violet{background:#eeeff9;color:#7775a8}
+.feature-icon.peach{background:#f5f1e8;color:#a18150}
+.feature-icon.blue{background:#eaf1f8;color:#547aa1}
+.notice{background:#edf6f4;border-color:#dcebe7;color:#456f6b;border-radius:14px}
+.search-panel{border-radius:16px;border-color:#dfe9e8}
+.filter-chip{appearance:none;-webkit-appearance:none;border:1px solid #dfe9e8!important;border-radius:999px!important;background:#fff!important;color:#547075!important;padding:9px 15px!important;transition:.18s}
+.filter-chip:hover{border-color:#8ccbc1!important;background:#f0f8f6!important;color:#176d67!important}
+.filter-chip.active{background:#167d78!important;border-color:#167d78!important;color:#fff!important;box-shadow:0 5px 13px rgba(22,125,120,.18)}
+.drug-row{border-radius:15px;border-color:#e1eaea;box-shadow:0 4px 14px rgba(21,57,62,.035)}
+.drug-row:hover{border-color:#9acfc7;box-shadow:0 9px 22px rgba(22,125,120,.08)}
+.drug-symbol{background:#e8f5f2;color:#167d78}
+.secondary-btn{appearance:none;-webkit-appearance:none;border:1px solid #d8e6e4!important;border-radius:12px!important;background:#fff!important;color:#31575a!important;padding:10px 15px!important;transition:.18s}
+.secondary-btn:hover{background:#edf7f4!important;border-color:#9acfc7!important}
+.mobile-bottom-nav{border-top:1px solid #e1eaea;background:#fffffff2}
+.mobile-bottom-nav .nav-item.active{color:#167d78;background:#eaf6f3}
+.mobile-bottom-nav .nav-item.active>span:first-child{color:#167d78}
+.answer-list button{border-radius:13px}
+.answer-list button:hover{border-color:#8ccbc1;background:#f0f8f6}
+@media(max-width:760px){
+ .hero{background:linear-gradient(135deg,#123a46,#176b6a 70%,#278c82)!important}
+ .category-tiles{gap:9px!important}
+ button.category-tile{min-height:100px!important;border-radius:14px!important}
+ .shortcut-btn{min-height:44px!important;font-size:10px!important}
+ .mobile-bottom-nav .nav-item.active{background:#eaf6f3!important}
+}
