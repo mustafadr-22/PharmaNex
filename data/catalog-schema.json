@@ -148,8 +148,44 @@
       "name": "openFDA NDC",
       "url": "https://open.fda.gov/apis/drug/ndc/",
       "purpose": "US listed product metadata only; NDC listing is not FDA approval."
+    },
+    {
+      "name": "Iraq Ministry of Health — GUDEA National Drug System",
+      "url": "https://ur.gov.iq/index/show-eservice/51116/12/org",
+      "purpose": "Primary public-facing verification source for exact Iraqi product, batch and QR records; absence is not proof of non-registration because coverage is progressive."
+    },
+    {
+      "name": "DailyMed V2 SPL API",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm",
+      "purpose": "Retrieve exact structured product labels and revisions; label identity must match the product."
+    },
+    {
+      "name": "RxNorm Current Prescribable API",
+      "url": "https://lhncbc.nlm.nih.gov/RxNav/APIs/PrescribableAPIs.html",
+      "purpose": "Public-domain normalized concepts and clinical drug products; US-oriented subset and not evidence of Iraqi market registration."
+    },
+    {
+      "name": "Iraqi Ministry of Health — Pharmaceutical country profile",
+      "url": "https://moh.gov.iq/upload/1375.pdf",
+      "purpose": "Regulatory context for the Directorate of Technical Affairs and Iraqi medicine authorization."
     }
   ],
   "safety": "No fabricated or duplicate entries. Do not label US products as available or registered in Iraq. Doses require exact indication, age/weight, organ function, formulation and verified reference. Unverified information stays explicitly unverified.",
-  "status": "taxonomy implemented; ingestion of 5000 verified products is not yet complete."
+  "status": "taxonomy implemented; ingestion of 5000 verified products is not yet complete.",
+  "entity_model": {
+    "ingredient_concept": "Active ingredient or defined multi-ingredient concept; not counted as a finished product.",
+    "clinical_drug": "Ingredient(s) + strength + dosage form + route; counted as a unique clinical drug after deduplication.",
+    "branded_product": "Specific brand, labeler/manufacturer and market linked to a clinical drug.",
+    "package": "Pack size, GTIN/NDC, serialized QR, batch and expiry; not counted as a separate clinical drug.",
+    "label_version": "Exact SPL/leaflet revision linked to the matching product."
+  },
+  "verification_statuses": [
+    "verified_iraq",
+    "verified_label_only",
+    "normalized_concept_only",
+    "candidate_unverified",
+    "not_found_in_checked_source",
+    "conflicting_sources"
+  ],
+  "iraq_market_rule": "Only exact Iraqi Ministry/GUDEA record matches may establish Iraqi product or batch verification. RxNorm, DailyMed and openFDA records do not establish Iraqi registration or availability."
 }
