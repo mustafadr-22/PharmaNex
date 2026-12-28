@@ -4,3 +4,29 @@
 
 /* Detailed medicine monographs */
 .monograph-sections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.monograph-section{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:12px}.monograph-section h3{font-size:12px;margin:0 0 7px;color:#27816b}.monograph-section p{font-size:11px;line-height:1.85;margin:0;color:var(--ink)}.monograph-source{border-top:1px solid var(--line);margin-top:17px;padding-top:14px;font-size:11px;line-height:1.8}.monograph-source b,.monograph-source a{display:block}.monograph-source a{color:#25836c;overflow-wrap:anywhere}.monograph-source p{color:var(--muted)}.drug-modal-card{max-height:88vh;overflow:auto;width:min(100%,760px)}@media(max-width:600px){.monograph-sections{grid-template-columns:1fr}.drug-modal-card{max-height:92vh;padding:22px 16px}}
+
+/* PharmaNex visual refresh */
+:root{--ink:#142f36;--muted:#71878a;--line:#e1ebe7;--surface:#fff;--bg:#f2f7f5;--green:#147c68;--shadow:0 18px 55px #123c3510}
+body{background:radial-gradient(ellipse at 85% 0%,#e1f2eb 0,transparent 34%),var(--bg)}
+.sidebar{background:linear-gradient(165deg,#102f38 0%,#123f43 100%);box-shadow:12px 0 45px #102f3810}
+.brand{padding-bottom:42px}.brand-mark{border-radius:15px;background:linear-gradient(145deg,#dff8eb,#a8e4cf);box-shadow:0 8px 22px #071f272e}
+.nav-item{transition:background .2s,transform .2s}.nav-item:hover{background:#ffffff13;transform:translateX(-2px)}.nav-item.active{background:linear-gradient(90deg,#1a806c66,#ffffff0c);box-shadow:inset -3px 0 #8be0bf;color:#fff}
+.main{min-width:0}.topbar{backdrop-filter:blur(16px);background:#f7fbf9dc;border-bottom:1px solid #dfeae6}
+.content{max-width:1440px}.hero{border-radius:28px;min-height:330px;background:linear-gradient(115deg,#0e3940 0%,#126b61 58%,#1c8a70 100%);box-shadow:0 22px 55px #12594b25;overflow:hidden}
+.hero-copy{position:relative;z-index:2}.hero h1{letter-spacing:-1.3px}.hero p{max-width:460px;color:#d0e7df}.eyebrow{letter-spacing:.35px}.hero-art{transform:scale(1.06)}
+.primary-btn{border-radius:13px;box-shadow:0 8px 20px #092b2a24;transition:transform .2s,box-shadow .2s}.primary-btn:hover{transform:translateY(-2px);box-shadow:0 12px 25px #092b2a30}
+.feature-grid{gap:16px}.feature-card{border:1px solid #e3ede8;border-radius:19px;min-height:150px;box-shadow:0 8px 26px #17343b08;transition:transform .2s,border-color .2s,box-shadow .2s}.feature-card:hover{transform:translateY(-4px);border-color:#b9ded0;box-shadow:0 16px 34px #17343b10}
+.feature-icon{border-radius:14px}.notice{border:1px solid #dcebe4;border-radius:16px;background:#f8fcfa}
+.page-intro{margin-bottom:22px}.page-intro h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.7px}
+.search-panel{border:1px solid #dce9e3;border-radius:17px;box-shadow:0 10px 30px #153c3508;background:#fff}
+.filter-row{gap:9px}.filter-chip{border-radius:999px;padding:9px 15px;border:1px solid #e0eae5;background:#fff;transition:all .18s}.filter-chip.active{background:#126f5f;color:white;border-color:#126f5f;box-shadow:0 5px 15px #126f5f22}
+.drug-row{border:1px solid #e4ece8;border-radius:15px;margin-bottom:9px;background:#fff;transition:transform .18s,border-color .18s,box-shadow .18s}.drug-row:hover{transform:translateY(-2px);border-color:#b8dccc;box-shadow:0 10px 24px #17343b0c}
+.drug-modal{backdrop-filter:blur(8px);background:#0c252dcc}.drug-modal-card{border-radius:24px;box-shadow:0 25px 80px #001b1a40}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}
+.module-panel{position:relative;overflow:hidden;background:#fff;border:1px solid #e1ebe6;border-radius:22px;padding:24px;box-shadow:0 12px 35px #123b3508;min-height:230px}
+.module-panel:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:#e8f6ef;left:-44px;top:-54px;opacity:.7}
+.module-icon{width:48px;height:48px;border-radius:15px;background:#e5f5ed;color:#14765f;display:grid;place-items:center;font-size:25px;margin-bottom:15px;position:relative;z-index:1}
+.module-panel>small{font:700 10px Inter,sans-serif;color:#8aa09a;letter-spacing:1.2px}.module-panel h2{font-size:19px;margin:8px 0}.module-panel p{font-size:13px;color:#6c8180;line-height:1.9;max-width:520px}.module-status{display:inline-flex;padding:8px 12px;border-radius:999px;background:#f1f5f3;color:#728783;font-size:11px;margin-top:7px}
+.module-panel .primary-btn{margin-top:9px}.learning-stage{background:#fff;border:1px solid #dce9e3;border-radius:22px;padding:24px;margin:20px 0;box-shadow:0 14px 38px #17343b0a}.stage-top{display:flex;justify-content:space-between;align-items:center}.text-btn{border:0;background:transparent;color:#718782}.learning-stage h2{font-size:22px;margin:18px 0 8px}.learning-stage>p{line-height:1.9;color:#627977}.answer-list{display:grid;gap:10px;margin-top:18px}.answer-list button{text-align:right;padding:14px 16px;border:1px solid #e1eae5;background:#fbfdfc;border-radius:13px;color:#29433f;line-height:1.7}.answer-list button:hover{border-color:#91cdb4;background:#f3fbf6}.answer-list button:disabled{opacity:1}.answer-list button.correct{border-color:#4aa77d;background:#eaf8ef;color:#17633e}.answer-list button.chosen:not(.correct){border-color:#d99b73;background:#fff5ee}.answer-feedback{padding:12px 15px;background:#fff4ed;border-radius:12px;color:#87502f}.answer-feedback.good{background:#eaf8ef;color:#17633e}
+.secondary-btn{border-radius:12px}
+@media(max-width:760px){.module-grid{grid-template-columns:1fr}.module-panel{min-height:unset;padding:20px}.hero{border-radius:21px}.feature-grid{gap:10px}.feature-card{border-radius:15px}}
