@@ -53,3 +53,7 @@ document.querySelectorAll("[data-question]").forEach(group=>group.querySelectorA
  feedback.textContent=btn.dataset.answer===correct?(lang==="ar"?"إجابة صحيحة. أحسنت!":"Correct. Well done!"):(lang==="ar"?"ليست الإجابة الأفضل. راجع الخيار المميز وتفسيره.":"Not the best answer. Review the highlighted option.");
  feedback.classList.remove("hidden");feedback.classList.toggle("good",btn.dataset.answer===correct);
 })));
+
+document.getElementById("homeSearch")?.addEventListener("click",()=>{showView("drugs");document.getElementById("drugSearch")?.focus();});
+document.getElementById("homeSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showView("drugs");document.getElementById("drugSearch")?.focus();}});
+document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.category;showView("drugs");renderCategoryFilters();renderDrugs(document.getElementById("drugSearch")?.value||"");}));
