@@ -42,3 +42,14 @@ $$(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.vie
     renderDrugs(document.querySelector("#drugSearch")?.value || "");
   } catch (error) { console.warn("RxNorm catalog unavailable; showing starter index only.", error); }
 })();
+
+function openLearningStage(id){["caseStage","quizStage"].forEach(x=>document.getElementById(x)?.classList.add("hidden"));document.getElementById(id)?.classList.remove("hidden");}
+document.getElementById("startCase")?.addEventListener("click",()=>openLearningStage("caseStage"));
+document.getElementById("startQuiz")?.addEventListener("click",()=>openLearningStage("quizStage"));
+document.querySelectorAll("[data-close-stage]").forEach(b=>b.addEventListener("click",()=>b.closest(".learning-stage")?.classList.add("hidden")));
+document.querySelectorAll("[data-question]").forEach(group=>group.querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>{
+ const isCase=group.dataset.question==="case", correct=isCase?"b":"a", feedback=document.getElementById(isCase?"caseFeedback":"quizFeedback");
+ group.querySelectorAll("button").forEach(x=>{x.disabled=true;x.classList.toggle("chosen",x===btn);x.classList.toggle("correct",x.dataset.answer===correct);});
+ feedback.textContent=btn.dataset.answer===correct?(lang==="ar"?"إجابة صحيحة. أحسنت!":"Correct. Well done!"):(lang==="ar"?"ليست الإجابة الأفضل. راجع الخيار المميز وتفسيره.":"Not the best answer. Review the highlighted option.");
+ feedback.classList.remove("hidden");feedback.classList.toggle("good",btn.dataset.answer===correct);
+})));
