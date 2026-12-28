@@ -1,0 +1,155 @@
+{
+  "target_unique_medicine_items": 5000,
+  "current_seed_records": 10,
+  "counting_rule": "Unique medicinal products/concepts after deduplication by active ingredient(s), strength, dosage form and product identifier; package-size variants are not counted as separate medicines.",
+  "categories": [
+    {
+      "id": "analgesics",
+      "name_ar": "المسكنات وخافضات الحرارة",
+      "name_en": "Analgesics & antipyretics"
+    },
+    {
+      "id": "anti_infectives",
+      "name_ar": "المضادات الحيوية ومضادات العدوى",
+      "name_en": "Antibiotics & anti-infectives"
+    },
+    {
+      "id": "cardiovascular",
+      "name_ar": "أدوية القلب والضغط",
+      "name_en": "Cardiovascular & antihypertensives"
+    },
+    {
+      "id": "endocrine",
+      "name_ar": "السكري والغدد والهرمونات",
+      "name_en": "Diabetes, endocrine & hormones"
+    },
+    {
+      "id": "gastrointestinal",
+      "name_ar": "الجهاز الهضمي",
+      "name_en": "Gastrointestinal"
+    },
+    {
+      "id": "respiratory",
+      "name_ar": "الجهاز التنفسي",
+      "name_en": "Respiratory"
+    },
+    {
+      "id": "neurology",
+      "name_ar": "الأعصاب والصرع",
+      "name_en": "Neurology & epilepsy"
+    },
+    {
+      "id": "psychiatry",
+      "name_ar": "الصحة النفسية",
+      "name_en": "Psychiatry"
+    },
+    {
+      "id": "allergy",
+      "name_ar": "الحساسية والمناعة",
+      "name_en": "Allergy & immunology"
+    },
+    {
+      "id": "dermatology",
+      "name_ar": "الجلدية",
+      "name_en": "Dermatology"
+    },
+    {
+      "id": "musculoskeletal",
+      "name_ar": "العظام والمفاصل والروماتيزم",
+      "name_en": "Musculoskeletal & rheumatology"
+    },
+    {
+      "id": "hematology",
+      "name_ar": "الدم والتخثر",
+      "name_en": "Hematology & coagulation"
+    },
+    {
+      "id": "oncology",
+      "name_ar": "الأورام",
+      "name_en": "Oncology"
+    },
+    {
+      "id": "ophthalmology",
+      "name_ar": "العيون",
+      "name_en": "Ophthalmology"
+    },
+    {
+      "id": "ent",
+      "name_ar": "الأنف والأذن والحنجرة",
+      "name_en": "ENT"
+    },
+    {
+      "id": "urology",
+      "name_ar": "المسالك البولية",
+      "name_en": "Urology"
+    },
+    {
+      "id": "gynecology",
+      "name_ar": "النسائية والتوليد",
+      "name_en": "Gynecology & obstetrics"
+    },
+    {
+      "id": "vaccines",
+      "name_ar": "اللقاحات",
+      "name_en": "Vaccines"
+    },
+    {
+      "id": "vitamins",
+      "name_ar": "الفيتامينات والمعادن",
+      "name_en": "Vitamins & minerals"
+    },
+    {
+      "id": "emergency",
+      "name_ar": "الطوارئ والتخدير",
+      "name_en": "Emergency & anesthesia"
+    },
+    {
+      "id": "other",
+      "name_ar": "أدوية أخرى",
+      "name_en": "Other"
+    }
+  ],
+  "fields": [
+    "generic_name",
+    "brand_name",
+    "active_ingredients",
+    "strength",
+    "dosage_form",
+    "route",
+    "therapeutic_category",
+    "manufacturer",
+    "country_market",
+    "registration_status",
+    "indications",
+    "contraindications",
+    "warnings",
+    "adverse_effects",
+    "interactions",
+    "pregnancy_lactation",
+    "renal_hepatic_considerations",
+    "dose_reference",
+    "official_label_url",
+    "source",
+    "last_verified",
+    "verification_status"
+  ],
+  "sources": [
+    {
+      "name": "RxNorm NLM",
+      "url": "https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html",
+      "purpose": "Normalize generic, branded and clinical drug concepts; review subset/licensing before importing."
+    },
+    {
+      "name": "DailyMed NLM",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/spl-resources-all-drug-labels.cfm",
+      "purpose": "Structured drug labels; US labels do not establish Iraqi registration."
+    },
+    {
+      "name": "openFDA NDC",
+      "url": "https://open.fda.gov/apis/drug/ndc/",
+      "purpose": "US listed product metadata only; NDC listing is not FDA approval."
+    }
+  ],
+  "safety": "No fabricated or duplicate entries. Do not label US products as available or registered in Iraq. Doses require exact indication, age/weight, organ function, formulation and verified reference. Unverified information stays explicitly unverified.",
+  "status": "taxonomy implemented; ingestion of 5000 verified products is not yet complete."
+}
