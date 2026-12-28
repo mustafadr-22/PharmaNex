@@ -1,5 +1,9 @@
 name: Refresh PharmaNex medicine catalog
 on:
+  push:
+    paths:
+      - 'scripts/import-rxnorm.mjs'
+      - '.github/workflows/refresh-catalog.yml'
   workflow_dispatch:
   schedule:
     - cron: "20 3 1 * *"
