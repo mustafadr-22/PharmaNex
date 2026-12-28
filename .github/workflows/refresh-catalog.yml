@@ -1,0 +1,31 @@
+name: Refresh PharmaNex medicine catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 3 1 * *"
+permissions:
+  contents: write
+concurrency:
+  group: medicine-catalog
+  cancel-in-progress: false
+jobs:
+  import-rxnorm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Import RxNorm Prescribable clinical and branded concepts
+        run: node scripts/import-rxnorm.mjs
+      - name: Commit refreshed catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rxnorm-catalog.json
+          if git diff --cached --quiet; then
+            echo "Catalog unchanged"
+          else
+            git commit -m "Refresh normalized RxNorm medicine catalog"
+            git push
+          fi
