@@ -34,6 +34,56 @@ function openDrug(id){
   $("#modalDetails").innerHTML='<article class="monograph-section"><h3>'+(lang==="ar"?"ملخص السجل":"Record summary")+'</h3><p>'+(lang==="ar"?"هذا سجل لمفهوم دوائي من فهرس RxNorm. لا تتوفر له حالياً نشرة محلية مراجعة أو تفاصيل سريرية موثقة داخل المنصة.":"This is an RxNorm medicine concept. A reviewed local leaflet and verified clinical monograph are not currently available.")+'</p></article><article class="monograph-section"><h3>'+(lang==="ar"?"حالة التحقق":"Verification status")+'</h3><p>'+(lang==="ar"?"غير متحقق من التسجيل أو التوفر في العراق. لا تستنتج الجرعات أو الاستعمالات من هذا السجل.":"Iraqi registration and availability are unverified. Do not infer doses or indications from this record.")+'</p><p>RxCUI: '+esc(item?.rxcui||id)+'</p></article><div class="monograph-source"><b>'+(lang==="ar"?"المصدر":"Source")+'</b><p>NLM RxNorm</p></div>';
  }
  $("#drugModal").classList.remove("hidden");
+ if(!x && item) loadDailyMedMonograph(item,id);
+}
+async function loadDailyMedMonograph(item,id){
+ const host=$("#modalDetails");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const term=String(item.generic||item.name||"").trim();
+ if(!term)return;
+ host.insertAdjacentHTML("afterbegin",'<p class="empty-state" id="liveLabelStatus">'+(lang==="ar"?"جارٍ البحث عن النشرة الدوائية الرسمية...":"Searching official drug labels...")+'</p>');
+ try{
+  const endpoint="https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name="+encodeURIComponent(term)+"&name_type=generic&pagesize=5";
+  const response=await fetch(endpoint,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("DailyMed HTTP "+response.status);
+  const result=await response.json();
+  if(!$("#drugModal")||$("#drugModal").classList.contains("hidden")||!$("#modalDrugName").textContent)return;
+  const candidates=Array.isArray(result.data)?result.data:[];
+  const status=$("#liveLabelStatus");
+  if(!candidates.length){
+   if(status)status.textContent=lang==="ar"?"لم نعثر على نشرة مطابقة في DailyMed. هذا لا يعني أن الدواء غير مسجل في العراق.":"No matching DailyMed label was found. This does not indicate Iraqi registration status.";
+   host.insertAdjacentHTML("beforeend",'<div class="monograph-source"><a target="_blank" rel="noopener" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(term)+'">'+(lang==="ar"?"فتح بحث النشرات":"Search official labels")+'</a></div>');
+   return;
+  }
+  const chosen=candidates[0], setid=chosen.setid;
+  const labelUrl="https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/"+encodeURIComponent(setid)+".xml";
+  const labelResponse=await fetch(labelUrl);
+  if(!labelResponse.ok)throw new Error("Label document unavailable");
+  const xmlText=await labelResponse.text();
+  const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+  if(xml.querySelector("parsererror"))throw new Error("Invalid SPL XML");
+  const sections=[...xml.getElementsByTagName("section")];
+  const extracted=[];
+  for(const section of sections){
+   const title=section.getElementsByTagName("title")[0]?.textContent?.trim();
+   const textNode=section.getElementsByTagName("text")[0];
+   const body=(textNode?.textContent||"").replace(/\\s+/g," ").trim();
+   if(title&&body&&body.length>30)extracted.push({title,body:body.slice(0,6500)});
+  }
+  const relevant=extracted.slice(0,18);
+  if(status)status.remove();
+  const pub=chosen.published_date||"";
+  const title=chosen.title||term;
+  const sectionsHtml=relevant.map(s=>'<article class="monograph-section"><h3>'+esc(s.title)+'</h3><p>'+esc(s.body)+'</p></article>').join("");
+  const labelLink="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="+encodeURIComponent(setid);
+  host.insertAdjacentHTML("beforeend",'<div class="monograph-section"><h3>'+(lang==="ar"?"النشرة الرسمية المسترجعة":"Retrieved official label")+'</h3><p>'+esc(title)+(pub?" · "+esc(pub):"")+'</p><p>'+(lang==="ar"?"المحتوى التالي مقتطف من نشرة أمريكية منشورة في DailyMed، وليس إثباتاً للتسجيل أو التوفر في العراق. تحقق من نشرة الشركة والمنتج المحلي.":"The following is extracted from a US DailyMed label; it does not establish Iraqi registration or availability. Verify the local product leaflet.")+'</p><a target="_blank" rel="noopener" href="'+labelLink+'">DailyMed — '+esc(title)+'</a></div>'+sectionsHtml);
+  if(!relevant.length)host.insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"تم العثور على النشرة لكن تعذر استخراج أقسامها آلياً. افتح المصدر الرسمي.":"Label found, but its sections could not be parsed automatically. Open the official source.")+'</p>');
+ }catch(error){
+  const status=$("#liveLabelStatus");
+  if(status)status.textContent=lang==="ar"?"تعذر تحميل النشرة تلقائياً حالياً. يمكنك فتح بحث DailyMed للمادة الفعالة.":"Could not load the label automatically. You can search DailyMed for this ingredient.";
+  host.insertAdjacentHTML("beforeend",'<div class="monograph-source"><a target="_blank" rel="noopener" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(term)+'">DailyMed — '+esc(term)+'</a></div>');
+  console.warn("DailyMed lookup:",error);
+ }
 }
 function closeDrug(){ $("#drugModal").classList.add("hidden");}
 function showView(v){view=v;$("#homeView").classList.toggle("hidden",v!=="home");$("#drugsView").classList.toggle("hidden",v!=="drugs");$("#placeholderView").classList.toggle("hidden",v==="home"||v==="drugs");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===v));applyLang();if(v==="drugs"){renderCategoryFilters();ensureCatalogLoaded();renderDrugs($("#drugSearch").value);}$("#sidebar").classList.remove("open");window.scrollTo(0,0);}
