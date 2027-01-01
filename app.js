@@ -46,10 +46,16 @@ async function loadDailyMedMonograph(item,id){
  const stillOpen=()=>!$("#drugModal").classList.contains("hidden")&&$("#modalDrugName").dataset.lookupId===String(id);
  $("#modalDrugName").dataset.lookupId=String(id);
  try{
-  const endpoint="https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name="+encodeURIComponent(term)+"&name_type=generic&pagesize=10";
-  const response=await fetch(endpoint,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("DailyMed HTTP "+response.status);
-  const result=await response.json();
+  let result={data:[]};
+  if(item.rxcui){
+   const byRxCui=await fetch("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?rxcui="+encodeURIComponent(item.rxcui)+"&pagesize=10",{headers:{Accept:"application/json"}});
+   if(byRxCui.ok)result=await byRxCui.json();
+  }
+  if(!Array.isArray(result.data)||!result.data.length){
+   const byName=await fetch("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name="+encodeURIComponent(term)+"&name_type=generic&pagesize=10",{headers:{Accept:"application/json"}});
+   if(!byName.ok)throw new Error("DailyMed HTTP "+byName.status);
+   result=await byName.json();
+  }
   if(!stillOpen())return;
   const candidates=Array.isArray(result.data)?result.data:[];
   const status=$("#"+statusId);
