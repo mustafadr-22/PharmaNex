@@ -16,33 +16,39 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const label=k=>T[lang][k]||k;
 function renderCategoryFilters(){const host=$("#drugFilters");host.innerHTML=categories.map(([id,ar,en])=>'<button class="filter-chip '+(activeFilter===id?'active':'')+'" data-filter="'+id+'">'+(lang==="ar"?ar:en)+'</button>').join("");}
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$$("[data-i18n]").forEach(e=>{let k=e.dataset.i18n;if(T[lang][k])e.innerHTML=T[lang][k]});$$("[data-i18n-placeholder]").forEach(e=>e.placeholder=T[lang][e.dataset.i18nPlaceholder]||"");$("#langBtn").textContent=lang==="ar"?"EN":"ع";const keys={home:"overview",drugs:"drug_library",interactions:"interactions",cases:"clinical_cases",learning:"learning",calculator:"dose_tools"};$("#pageTitle").textContent=label(keys[view]||"overview");if(view!=="home"&&view!=="drugs")$("#placeholderTitle").textContent=lang==="ar"?"هذه الوحدة قادمة":"This module is coming soon";if(view==="drugs")renderCategoryFilters();}
-function renderDrugs(q=""){const query=q.trim().toLowerCase();const rows=medicines.filter(d=>(activeFilter==="all"||(groupMap[d.group]||d.group||"other")===activeFilter)&&(!query||[d.name,d.generic,d.ar,d.arGeneric].join(" ").toLowerCase().includes(query)));$("#resultCount").textContent=rows.length.toLocaleString();const visible=rows.slice(0,100);$("#drugList").innerHTML=visible.length?visible.map(d=>'<button class="drug-row" data-drug="'+d.id+'"><span class="drug-symbol">'+d.letter+'</span><span class="drug-info"><b>'+ (lang==="ar"?d.ar:d.name) +'</b><small>'+ (lang==="ar"?d.arGeneric:d.generic) +'</small></span><span class="drug-class">'+(lang==="ar"?d.classAr:d.classEn)+'</span><span class="demo-tag">'+(d.sourceTag||label("demo"))+'</span><span class="drug-arrow">↗</span></button>').join(""):'<p class="empty-state">'+label("no_results")+'</p>';if(rows.length>100)$("#drugList").insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"يُعرض أول 100 نتيجة لتسريع التصفح. استخدم البحث لتضييق النتائج.":"Showing first 100 results. Search to narrow results.")+'</p>');}
+function renderDrugs(q=""){const query=q.trim().toLowerCase();if(catalogWorker){catalogRequest++;catalogWorker.postMessage({type:"search",requestId:catalogRequest,query,filter:activeFilter,lang});return;}const rows=medicines.filter(d=>(activeFilter==="all"||(groupMap[d.group]||d.group||"other")===activeFilter)&&(!query||[d.name,d.generic,d.ar,d.arGeneric].join(" ").toLowerCase().includes(query)));renderDrugRows(rows.slice(0,100),rows.length);}
 function openDrug(id){const d=medicines.find(x=>x.id===id),x=window.drugDetails?.[id];if(!d)return;$("#modalDrugName").textContent=lang==="ar"?d.ar:d.name;$("#modalDrugGeneric").textContent=(lang==="ar"?"الاسم العلمي: ":"Generic name: ")+(lang==="ar"?d.arGeneric:d.generic);$("#modalDrugClass").textContent=lang==="ar"?d.classAr:d.classEn;const sections=[["mechanism","آلية العمل","Mechanism"],["uses","الاستعمالات","Uses"],["avoid","موانع الاستعمال","Contraindications"],["cautions","التحذيرات والاحتياطات","Warnings & precautions"],["adverse","الآثار الجانبية","Adverse effects"],["interactions","التداخلات الدوائية","Drug interactions"],["special","الحمل والرضاعة والفئات الخاصة","Pregnancy, lactation & special groups"],["monitor","المتابعة والفحوصات","Monitoring"],["admin","طريقة الاستعمال والإرشادات","Administration & counseling"],["overdose","الجرعة الزائدة","Overdose"],["dose","الجرعات","Dosing"],["forms","الأشكال والتركيزات","Dosage forms"]];$("#modalDetails").innerHTML=x?sections.map(([k,ar,en])=>'<article class="monograph-section"><h3>'+ (lang==="ar"?ar:en) +'</h3><p>'+x[k]+'</p></article>').join("")+'<div class="monograph-source"><b>'+(lang==="ar"?"مرجع النشرة الرسمية":"Official label reference")+'</b><a href="'+x.source+'" target="_blank" rel="noopener">DailyMed — '+d.name+'</a><p>'+(lang==="ar"?"المصدر الأمريكي لا يثبت تسجيل المنتج أو توفره في العراق. تحقق من النشرة المحلية للعلامة التجارية والتركيز المحدد.":"A US label does not establish Iraqi registration or availability. Verify the local leaflet for the exact brand and strength.")+'</p></div>':'<p>تفاصيل قيد الإضافة</p>';$("#drugModal").classList.remove("hidden");}
 function closeDrug(){ $("#drugModal").classList.add("hidden");}
 function showView(v){view=v;$("#homeView").classList.toggle("hidden",v!=="home");$("#drugsView").classList.toggle("hidden",v!=="drugs");$("#placeholderView").classList.toggle("hidden",v==="home"||v==="drugs");$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===v));applyLang();if(v==="drugs"){renderCategoryFilters();ensureCatalogLoaded();renderDrugs($("#drugSearch").value);}$("#sidebar").classList.remove("open");window.scrollTo(0,0);}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.go)));$("#exploreBtn").addEventListener("click",()=>showView("drugs"));$("#backHome").addEventListener("click",()=>showView("home"));$("#langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();renderDrugs($("#drugSearch").value);});$("#themeBtn").addEventListener("click",()=>document.documentElement.classList.toggle("dark"));$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));let searchTimer;$("#drugSearch").addEventListener("input",e=>{const value=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(()=>renderDrugs(value),180);});$("#drugFilters").addEventListener("click",e=>{const chip=e.target.closest("[data-filter]");if(!chip)return;activeFilter=chip.dataset.filter;renderCategoryFilters();renderDrugs($("#drugSearch").value);});$("#drugList").addEventListener("click",e=>{const row=e.target.closest("[data-drug]");if(row)openDrug(row.dataset.drug);});$("#closeDrugModal").addEventListener("click",closeDrug);$("#drugModal").addEventListener("click",e=>{if(e.target.id==="drugModal")closeDrug();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrug();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();showView("drugs");$("#drugSearch").focus();}});applyLang();
-// Load the large normalized catalog only when the user opens the medicine library.
-let catalogLoadPromise=null;
-function ensureCatalogLoaded(){if(catalogLoadPromise)return catalogLoadPromise;catalogLoadPromise=(async function(){
+// Large catalog indexing and filtering run in a Web Worker, never on the UI thread.
+let catalogWorker=null;
+let catalogRequest=0;
+function ensureCatalogLoaded(){
+  if(!("Worker" in window)) return;
+  if(catalogWorker) return;
   try {
-    const response = await fetch("./data/rxnorm-catalog.json", {cache:"force-cache"});
-    if (!response.ok) return;
-    const payload = await response.json();
-    const imported = (payload.records || []).map(r => ({
-      id:r.id, name:r.name, generic:r.name, ar:r.name, arGeneric:r.synonym || r.name,
-      group:r.category || "other", classAr:"مفهوم دوائي موحّد — غير متحقق للسوق العراقي",
-      classEn:"Normalized drug concept — Iraq market not verified", letter:(r.name||"?").charAt(0).toUpperCase(),
-      sourceTag:"NLM", rxcui:r.rxcui, verificationStatus:r.verification_status, sourceUrl:r.source_url, marketCountry:r.market_country
-    }));
-    const seen = new Set(medicines.map(x=>x.id));
-    medicines = medicines.concat(imported.filter(x=>!seen.has(x.id)));
-    const meta = document.querySelector(".catalog-meta b");
-    if (meta) meta.textContent = lang==="ar" ? "فهرس دوائي موحّد — RxNorm" : "Normalized medicine index — RxNorm";
-    const note = document.querySelector(".catalog-meta span");
-    if (note) note.textContent = lang==="ar" ? "مفاهيم دوائية أمريكية المصدر؛ لا تثبت التسجيل العراقي أو توفر الدواء" : "US-source concepts; does not establish Iraqi registration or availability";
-    renderDrugs(document.querySelector("#drugSearch")?.value || "");
-  } catch (error) { console.warn("RxNorm catalog unavailable; showing starter index only.", error); }
-})();return catalogLoadPromise;}
+    catalogWorker=new Worker("./catalog-worker.js?v=20270101");
+    catalogWorker.onmessage=(event)=>{
+      const data=event.data||{};
+      if(data.type==="ready"){
+        const meta=document.querySelector(".catalog-meta b");
+        if(meta) meta.textContent=lang==="ar"?"فهرس دوائي موحّد — RxNorm":"Normalized medicine index — RxNorm";
+        const note=document.querySelector(".catalog-meta span");
+        if(note) note.textContent=lang==="ar"?"مفاهيم دوائية أمريكية المصدر؛ لا تثبت التسجيل العراقي أو توفر الدواء":"US-source concepts; does not establish Iraqi registration or availability";
+        return;
+      }
+      if(data.type==="results" && data.requestId===catalogRequest) renderDrugRows(data.rows||[],data.total||0);
+      if(data.type==="error") console.warn("Catalog worker:",data.message);
+    };
+    catalogWorker.postMessage({type:"init"});
+  } catch(error) { console.warn("Catalog worker unavailable",error); catalogWorker=null; }
+}
+function renderDrugRows(rows,total){
+  $("#resultCount").textContent=Number(total).toLocaleString();
+  $("#drugList").innerHTML=rows.length?rows.map(d=>'<button class="drug-row" data-drug="'+d.id+'"><span class="drug-symbol">'+(d.letter||"?")+'</span><span class="drug-info"><b>'+(lang==="ar"?(d.ar||d.name):d.name)+'</b><small>'+(lang==="ar"?(d.arGeneric||d.generic||d.name):(d.generic||d.name))+'</small></span><span class="drug-class">'+(lang==="ar"?(d.classAr||"مفهوم دوائي موحّد — غير متحقق محلياً"):(d.classEn||"Normalized concept — not locally verified"))+'</span><span class="demo-tag">'+(d.sourceTag||"NLM")+'</span><span class="drug-arrow">↗</span></button>').join(""):'<p class="empty-state">'+label("no_results")+'</p>';
+  if(total>rows.length) $("#drugList").insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"تظهر أول "+rows.length+" نتيجة. استخدم البحث لتضييق النتائج.":"Showing first "+rows.length+" results. Refine your search.")+'</p>');
+}
 
 function openLearningStage(id){["caseStage","quizStage"].forEach(x=>document.getElementById(x)?.classList.add("hidden"));document.getElementById(id)?.classList.remove("hidden");}
 document.getElementById("startCase")?.addEventListener("click",()=>openLearningStage("caseStage"));
