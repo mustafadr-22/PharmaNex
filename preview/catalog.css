@@ -16,3 +16,10 @@
 .profile-meta a{color:#087f98;text-decoration:underline}
 .profile-warning{margin:16px 0 0;padding:14px 16px;border-right:4px solid #d39b3c;background:#fff8e9;border-radius:10px;color:#77551c;font-size:13px;line-height:1.9}
 @media(max-width:620px){.monograph-grid,.profile-meta{grid-template-columns:1fr}.profile-top{display:block}.review-status{display:inline-block;margin-top:12px}}
+
+/* Category browsing: show only the selected category and its medicine list */
+.search-wrap.category-mode .search-label,
+.search-wrap.category-mode #q,
+.search-wrap.category-mode #search{display:none!important}
+.search-wrap.category-mode #searchNote{margin:0 0 18px;padding:15px 17px;border-radius:14px;background:#eaf5f8;color:#087f98;font-size:17px;font-weight:800;text-align:right}
+.search-wrap.category-mode #results{margin-top:0}
