@@ -19,16 +19,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function json(url){const res=await fetch(url,{headers:{Accept:"application/json","User-Agent":"PharmaNex-educational-index/1.0"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.json();}
 async function text(url){const res=await fetch(url,{headers:{Accept:"application/xml","User-Agent":"PharmaNex-educational-index/1.0"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.text();}
 function parseSections(xml){
- const out=[];
- const re=/<section\\b[^>]*>([\\s\\S]*?)<\\/section>/gi;
- let m;
- while((m=re.exec(xml))){
-  const chunk=m[1];
-  const title=(chunk.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"";
-  const body=(chunk.match(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/i)||[])[1]||"";
-  const clean=s=>s.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#x([0-9a-f]+);/gi,(_,x)=>String.fromCodePoint(parseInt(x,16))).replace(/\\s+/g," ").trim();
-  const t=clean(title),b=clean(body);
-  if(t&&b.length>80)out.push({title:t,text:b.slice(0,12000)});
+ const out=[];let pos=0;
+ while(true){
+  const open=xml.indexOf("<section",pos);if(open<0)break;
+  const bodyStart=xml.indexOf(">",open);if(bodyStart<0)break;
+  const close=xml.indexOf("</section>",bodyStart);if(close<0)break;
+  const chunk=xml.slice(bodyStart+1,close);pos=close+10;
+  const readTag=(tag)=>{const a=chunk.indexOf("<"+tag);if(a<0)return "";const b=chunk.indexOf(">",a);const c=chunk.indexOf("</"+tag+">",b);return b<0||c<0?"":chunk.slice(b+1,c);};
+  const clean=s=>s.replace(/<[^>]*>/g," ").replaceAll("&amp;","&").replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&quot;",'"').replaceAll("&#39;","'").split("\n").join(" ").split("\t").join(" ").trim();
+  const title=clean(readTag("title")),text=clean(readTag("text"));
+  if(title&&text.length>80)out.push({title,text:text.slice(0,12000)});
  }
  return out;
 }
