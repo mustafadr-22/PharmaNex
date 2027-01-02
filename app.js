@@ -66,24 +66,72 @@ async function loadCachedDailyMed(item,id){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stillOpen=()=>!$("#drugModal").classList.contains("hidden")&&$("#modalDrugName").dataset.lookupId===String(id);
  $("#modalDrugName").dataset.lookupId=String(id);
- host.insertAdjacentHTML("afterbegin",'<p class="empty-state" id="cachedLabelStatus">'+(lang==="ar"?"جارٍ البحث عن النشرة المطابقة...":"Looking for a matching official label...")+'</p>');
+ host.insertAdjacentHTML("afterbegin",'<p class="empty-state" id="cachedLabelStatus">'+(lang==="ar"?"جارٍ جلب النشرة الدوائية الرسمية...":"Loading official drug labeling...")+'</p>');
  try{
-  if(!dailyMedCachePromise)dailyMedCachePromise=fetch("./data/dailymed-monographs.json?v=20270102",{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!dailyMedCachePromise)dailyMedCachePromise=fetch("./data/dailymed-monographs.json?v=20270102",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   const data=await dailyMedCachePromise;
   if(!stillOpen())return;
   const mon=data?.monographs?.[String(item.rxcui)];
-  const status=$("#cachedLabelStatus");
-  if(status)status.remove();
+  const status=$("#cachedLabelStatus");if(status)status.remove();
   if(mon&&Array.isArray(mon.sections)&&mon.sections.length){
    const sections=mon.sections.map(x=>'<article class="monograph-section"><h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p></article>').join("");
-   host.insertAdjacentHTML("beforeend",'<article class="monograph-section"><h3>'+(lang==="ar"?"النشرة الرسمية المطابقة":"Matched official label")+'</h3><p>'+esc(mon.label_title)+' · '+esc(mon.published_date||"")+'</p><p>'+(lang==="ar"?"محتوى مستخرج من نشرة أمريكية. لا يثبت التسجيل أو التوفر في العراق. طابق المنتج والتركيز والشكل مع العبوة الفعلية.":"Content extracted from a US label. This does not establish Iraqi registration or availability. Match the actual product, strength and dosage form.")+'</p><a target="_blank" rel="noopener" href="'+esc(mon.label_url)+'">DailyMed — '+esc(mon.setid)+'</a></article>'+sections);
+   host.insertAdjacentHTML("beforeend",'<article class="monograph-section"><h3>'+(lang==="ar"?"النشرة الرسمية المطابقة":"Matched official label")+'</h3><p>'+esc(mon.label_title)+' · '+esc(mon.published_date||"")+'</p><p>'+(lang==="ar"?"نشرة أمريكية؛ لا تثبت التسجيل أو التوفر في العراق.":"US label; does not establish Iraqi registration or availability.")+'</p><a target="_blank" rel="noopener" href="'+esc(mon.label_url)+'">DailyMed</a></article>'+sections);
   }else{
-   host.insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"لم تتوفر نشرة مطابقة محفوظة لهذا السجل بعد؛ لن نعرض معلومات علاجية تخمينية.":"No exact matched label is cached for this concept yet; unverified treatment details are withheld.")+'</p>');
-   loadDailyMedMonograph(item,id);
+   await loadOpenFDALabel(item,id,host,esc,stillOpen);
   }
  }catch(error){
   const status=$("#cachedLabelStatus");if(status)status.remove();
-  host.insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"تعذر تحميل قاعدة النشرات حالياً.":"The label cache is currently unavailable.")+'</p>');
+  await loadOpenFDALabel(item,id,host,esc,stillOpen);
+ }
+}
+async function loadOpenFDALabel(item,id,host,esc,stillOpen){
+ const statusId="liveLabelStatus";
+ const status='<article class="monograph-section" id="'+statusId+'"><h3>'+(lang==="ar"?"النشرة الدوائية المعتمدة":"Official drug labeling")+'</h3><p>'+(lang==="ar"?"جارٍ البحث في قاعدة بيانات FDA عن نشرة تطابق المادة الفعالة...":"Searching FDA labeling for a matching active ingredient...")+'</p></article>';
+ host.insertAdjacentHTML("beforeend",status);
+ const raw=String(item?.name||"").replace(/\\[[^\\]]*\\]/g," ").replace(/^\\s*[0-9.]+\\s*(ML|L|MCG|MG|G|UNIT|UNITS)\\s+/i,"").trim();
+ const ingredient=(raw.match(/^([A-Za-z][A-Za-z0-9 -]*?)(?=\\s+\\d|\\s*\\/|\\s+(?:ORAL|INTRAVENOUS|INJECTION|TABLET|CAPSULE|SOLUTION|SUSPENSION|TOPICAL|OPHTHALMIC|INHALATION)\\b|$)/i)||[])[1]?.trim()||raw.split(/\\s+/)[0];
+ const terms=[ingredient].filter(Boolean);
+ const fields=[
+  ["mechanism","آلية العمل","Mechanism",["clinical_pharmacology","description"]],
+  ["uses","الاستعمالات والاستطبابات","Indications & uses",["indications_and_usage"]],
+  ["dose","الجرعات","Dosage & administration",["dosage_and_administration"]],
+  ["forms","الأشكال الصيدلانية والتركيزات","Dosage forms & strengths",["dosage_forms_and_strengths"]],
+  ["avoid","موانع الاستعمال","Contraindications",["contraindications"]],
+  ["cautions","التحذيرات والاحتياطات","Warnings & precautions",["warnings","warnings_and_cautions"]],
+  ["adverse","الآثار الجانبية","Adverse reactions",["adverse_reactions"]],
+  ["interactions","التداخلات الدوائية","Drug interactions",["drug_interactions"]],
+  ["special","الحمل والرضاعة والفئات الخاصة","Special populations",["use_in_specific_populations","pregnancy","nursing_mothers"]],
+  ["monitor","المتابعة والفحوصات","Monitoring",["laboratory_tests","warnings"]],
+  ["admin","طريقة الاستعمال والإرشادات","Administration & counseling",["dosage_and_administration","information_for_patients"]],
+  ["overdose","الجرعة الزائدة","Overdosage",["overdosage"]]
+ ];
+ try{
+  if(!terms.length)throw new Error("No ingredient term");
+  const q='openfda.generic_name:'+JSON.stringify(terms[0].toUpperCase());
+  const url="https://api.fda.gov/drug/label.json?search="+encodeURIComponent(q)+"&limit=20";
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("FDA HTTP "+response.status);
+  const data=await response.json();
+  const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const wanted=norm(terms[0]);
+  const candidates=(data.results||[]).filter(r=>(r.openfda?.generic_name||[]).some(n=>norm(n).includes(wanted)));
+  if(!stillOpen())return;
+  const node=$("#"+statusId);
+  if(!candidates.length)throw new Error("No ingredient match");
+  // Do not silently choose between different label records; prefer exact ingredient entries.
+  const chosen=candidates.find(r=>(r.openfda?.generic_name||[]).some(n=>norm(n)===wanted))||candidates[0];
+  const get=keys=>{for(const k of keys){const v=chosen[k];if(Array.isArray(v)&&v.length)return v.join("\\n\\n");if(typeof v==="string"&&v.trim())return v;}return "";};
+  const rendered=fields.map(([key,ar,en,keys])=>({ar,en,body:get(keys)})).map(x=>'<article class="monograph-section"><h3>'+(lang==="ar"?x.ar:x.en)+'</h3><p>'+(x.body?esc(x.body): (lang==="ar"?"لم يرد هذا القسم في النشرة التي عُثر عليها.":"This section was not present in the retrieved label."))+'</p></article>').join("");
+  const brand=(chosen.openfda?.brand_name||[]).join(", ");
+  const generic=(chosen.openfda?.generic_name||[]).join(", ");
+  const product=(chosen.openfda?.product_ndc||[]).join(", ");
+  const setid=(chosen.openfda?.spl_set_id||[])[0]||"";
+  if(node)node.remove();
+  host.insertAdjacentHTML("beforeend",'<article class="monograph-section"><h3>'+(lang==="ar"?"مصدر النشرة والتحقق":"Label source & verification")+'</h3><p>FDA openFDA · '+esc(generic)+'</p><p>'+(lang==="ar"?"الاسم التجاري: ":"Brand: ")+esc(brand||"غير محدد")+'</p><p>'+(lang==="ar"?"أرقام NDC: ":"NDC: ")+esc(product||"غير متوفرة")+'</p><p>'+(lang==="ar"?"تنبيه: نشرة أمريكية وليست إثباتاً لتسجيل الدواء في العراق. يجب مطابقة المادة والتركيز والشكل والشركة مع العبوة.":"US labeling is not proof of Iraqi registration. Match ingredient, strength, dosage form and manufacturer to the actual pack.")+'</p>'+(setid?'<a target="_blank" rel="noopener" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid='+encodeURIComponent(setid)+'">DailyMed full label</a>':"")+'</article>'+rendered);
+ }catch(error){
+  if(!stillOpen())return;
+  const node=$("#"+statusId);if(node)node.remove();
+  host.insertAdjacentHTML("beforeend",'<article class="monograph-section"><h3>'+(lang==="ar"?"حالة توفر النشرة":"Label availability")+'</h3><p>'+(lang==="ar"?"لم نعثر على نشرة يمكن مطابقتها بثقة مع هذا السجل حالياً. لن نملأ الجرعات أو المعلومات السريرية بالتخمين.":"No label could currently be matched confidently to this record. Clinical details and doses are not fabricated.")+'</p><p>FDA openFDA · '+esc(String(error.message||error))+'</p></article>');
  }
 }
 async function loadDailyMedMonograph(item,id){
