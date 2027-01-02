@@ -31,7 +31,31 @@ function openDrug(id){
  if(x){
   $("#modalDetails").innerHTML=sections.map(([k,ar,en])=>'<article class="monograph-section"><h3>'+(lang==="ar"?ar:en)+'</h3><p>'+esc(x[k]||"غير متوفر ضمن الملخص الحالي")+'</p></article>').join("")+'<div class="monograph-source"><b>'+(lang==="ar"?"مرجع النشرة الرسمية":"Official label reference")+'</b><a href="'+esc(x.source)+'" target="_blank" rel="noopener">DailyMed — '+esc(name)+'</a><p>'+(lang==="ar"?"المصدر الأمريكي لا يثبت تسجيل المنتج أو توفره في العراق. تحقق من النشرة المحلية للعلامة التجارية والتركيز المحدد.":"A US label does not establish Iraqi registration or availability.")+'</p></div>';
  }else{
-  $("#modalDetails").innerHTML='<article class="monograph-section"><h3>'+(lang==="ar"?"ملخص السجل":"Record summary")+'</h3><p>'+(lang==="ar"?"هذا سجل لمفهوم دوائي من فهرس RxNorm. لا تتوفر له حالياً نشرة محلية مراجعة أو تفاصيل سريرية موثقة داخل المنصة.":"This is an RxNorm medicine concept. A reviewed local leaflet and verified clinical monograph are not currently available.")+'</p></article><article class="monograph-section"><h3>'+(lang==="ar"?"حالة التحقق":"Verification status")+'</h3><p>'+(lang==="ar"?"غير متحقق من التسجيل أو التوفر في العراق. لا تستنتج الجرعات أو الاستعمالات من هذا السجل.":"Iraqi registration and availability are unverified. Do not infer doses or indications from this record.")+'</p><p>RxCUI: '+esc(item?.rxcui||id)+'</p></article><div class="monograph-source"><b>'+(lang==="ar"?"المصدر":"Source")+'</b><p>NLM RxNorm</p></div>';
+  const generic=item?.generic||item?.name||"غير محدد";
+  const meta=[
+   [lang==="ar"?"الاسم في الفهرس":"Catalog name",item?.name||name],
+   [lang==="ar"?"الاسم العلمي/المادة":"Generic / ingredient",generic],
+   ["RxCUI",item?.rxcui||id],
+   [lang==="ar"?"نوع السجل":"Concept type",item?.term_type||"غير محدد"],
+   [lang==="ar"?"المرادف المسجل":"Recorded synonym",item?.synonym||"غير متوفر"],
+   [lang==="ar"?"التصنيف":"Category",item?.category||"غير مصنف"]
+  ];
+  const available=(v)=>v&&v!=="غير متوفر"&&v!=="غير محدد";
+  const clinical=[
+   ["mechanism","آلية العمل","Mechanism"],["uses","الاستعمالات والاستطبابات","Indications & uses"],
+   ["dose","الجرعات حسب الاستطباب والعمر والوزن والكلى","Dosing by indication, age, weight & renal function"],
+   ["forms","الأشكال الصيدلانية والتركيزات","Dosage forms & strengths"],
+   ["avoid","موانع الاستعمال","Contraindications"],["cautions","التحذيرات والاحتياطات","Warnings & precautions"],
+   ["adverse","الآثار الجانبية","Adverse effects"],["interactions","التداخلات الدوائية","Drug interactions"],
+   ["special","الحمل والرضاعة والفئات الخاصة","Pregnancy, lactation & special populations"],
+   ["monitor","المتابعة والفحوصات","Monitoring"],["admin","طريقة الاستعمال والإرشادات","Administration & counseling"],
+   ["overdose","الجرعة الزائدة","Overdose"]
+  ];
+  $("#modalDetails").innerHTML=
+   '<section class="monograph-section"><h3>'+(lang==="ar"?"بيانات الدواء المسجلة":"Recorded medicine data")+'</h3><div class="drug-meta-grid">'+meta.map(([k,v])=>'<div class="drug-meta-item"><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("")+'</div></section>'+
+   '<section class="monograph-section"><h3>'+(lang==="ar"?"التفاصيل الدوائية":"Medicine details")+'</h3><p>'+(lang==="ar"?"هذه صفحة داخلية لهذا العلاج. تُعرض أدناه الحقول المطلوبة، ولا تُملأ أي معلومة سريرية ما لم تتوفر من مصدر دوائي موثوق مطابق للمادة والتركيز والشكل.":"This is the in-platform medicine page. Required fields are listed below; clinical content is withheld unless a reliable source matches the ingredient, strength and dosage form.")+'</p></section>'+
+   clinical.map(([k,ar,en])=>'<article class="monograph-section"><h3>'+ (lang==="ar"?ar:en) +'</h3><p class="field-unavailable">'+(lang==="ar"?"لم تتوفر معلومة موثقة لهذا السجل بعد.":"No verified information is available for this record yet.")+'</p></article>').join("")+
+   '<div class="monograph-source"><b>'+(lang==="ar"?"المصدر وحالة التحقق":"Source & verification")+'</b><p>NLM RxNorm · '+esc(item?.source||"Normalized concept")+'</p><p>'+(lang==="ar"?"حالة النشرة: غير مرتبطة بعد. التسجيل والتوفر في العراق: غير متحقق.":"Label status: not yet linked. Iraqi registration and availability: not verified.")+'</p><a target="_blank" rel="noopener" href="'+esc(item?.source_url||("https://rxnav.nlm.nih.gov/REST/rxcui/"+encodeURIComponent(item?.rxcui||id)+"/properties.json"))+'">'+(lang==="ar"?"فتح سجل RxNorm الأصلي":"Open original RxNorm record")+'</a></div>';
  }
  $("#drugModal").classList.remove("hidden");
  if(!x && item) loadCachedDailyMed(item,id);
