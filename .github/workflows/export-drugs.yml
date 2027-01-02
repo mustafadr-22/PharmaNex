@@ -1,8 +1,6 @@
 name: Export PharmaNex drug list to Excel
 on:
   push:
-    paths:
-      - '.github/workflows/export-drugs.yml'
   workflow_dispatch:
 permissions:
   contents: read
