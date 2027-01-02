@@ -1,5 +1,9 @@
 name: Build sourced DailyMed monograph cache
 on:
+  push:
+    paths:
+      - "scripts/build-dailymed-cache.mjs"
+      - ".github/workflows/build-dailymed-cache.yml"
   workflow_dispatch:
     inputs:
       max_records:
