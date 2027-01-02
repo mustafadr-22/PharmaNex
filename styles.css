@@ -279,3 +279,20 @@ button.category-tile>b{display:block!important;width:100%;font-size:12px!importa
 .drug-meta-item small{color:var(--muted,#66758a);font-size:.78rem}
 .drug-meta-item b{font-size:.9rem;overflow-wrap:anywhere}
 .field-unavailable{padding:10px 12px;border-radius:9px;background:var(--surface-soft,#f7f9fc);color:var(--muted,#66758a);border-inline-start:3px solid #d59b43}
+
+
+/* PharmaNex 2027 — modern clinical blue identity */
+:root{--ink:#17344c;--muted:#71869a;--line:#e2ebf2;--surface:#fff;--bg:#f4f8fc;--green:#087da5;--shadow:0 14px 40px #073b6610}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,#073b66,#082f50);color:#eaf6fc}
+.brand-mark{background:linear-gradient(145deg,#dff3fa,#fff);color:#07527e}.brand small{color:#b5d4e4}
+.side-label{color:#9bb9cc}.nav-item{color:#c1d7e5}.nav-item.active,.nav-item:hover{background:#15547a;color:#fff}.nav-item.active{box-shadow:inset 3px 0 #6ed2e5}.nav-item em{color:#b1cfdf;border-color:#47738d}
+.safety-mini{background:#10466b;border-color:#286184}.safety-mini>span{color:#8ce0ef}.safety-mini small{color:#bdd7e5}.owner{color:#a0bdcf}
+.hero{background:linear-gradient(112deg,#073b66 0%,#0c5c87 60%,#168aad 100%)}.hero h1 span{color:#8ee0ed}.hero p{color:#d1e5f0}.eyebrow i{background:#80d9e8;box-shadow:0 0 0 5px #80d9e822}.primary-btn{background:#dff3fa;color:#07527e}.primary-btn:hover{background:#fff}
+.orb-one{background:linear-gradient(145deg,#52c2df66,#b5edf422)}.orb-two{background:#9bdff522}.capsule{background:linear-gradient(90deg,#dff7ff,#fff 48%,#8dd7e6)}.capsule span{background:linear-gradient(90deg,#168aad,#c7eff6)}.orbit{border-color:#b6e7f633}.floating-card{color:#123c5b}.floating-card small{color:#6489a1}.floating-card span{color:#168aad}
+.nav-item.active,.nav-item:hover{background:#15547a}.avatar{background:#dff3fa;color:#087da5}.notice{background:#eaf6fb;border-color:#d5eaf4;color:#28627d}.notice small{color:#5e8197}
+.feature-card:hover{border-color:#b6d8e8}.mint{background:#e0f3fa;color:#087da5}.blue{background:#e7f2fc;color:#347fb0}.drug-symbol{background:#e6f4fa;color:#087da5}.filter-chip.active,.filter-chip:hover{background:#e1f3fa;border-color:#b8dce9;color:#075b85}.dark .filter-chip.active,.dark .filter-chip:hover{background:#204b65;border-color:#397797;color:#c0eafa}.drug-row:hover{border-color:#9bcfe0}.drug-arrow{color:#168aad}.modal-grid b{color:var(--ink)}.monograph-section h3{color:#087da5}.monograph-source a{color:#087da5}
+.category-tile,.workspace-card{border-color:var(--line)}
+:root.dark{--ink:#e1eef6;--muted:#9bb2c2;--line:#29485b;--surface:#15364b;--bg:#0d2639;--shadow:0 14px 40px #061b2a55}
+.dark .topbar{background:#102f45dd}.dark .notice{background:#173e55;border-color:#2b5b73;color:#b6d9e9}.dark .notice small{color:#a8c8d9}.dark .avatar{background:#204b65;color:#c0eafa}
+@media(max-width:680px){.sidebar{background:linear-gradient(180deg,#073b66,#082f50)}}
