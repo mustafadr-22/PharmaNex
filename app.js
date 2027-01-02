@@ -68,48 +68,11 @@ async function loadDailyMedMonograph(item,id){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(!term)return;
  const statusId="liveLabelStatus";
- host.insertAdjacentHTML("afterbegin",'<p class="empty-state" id="'+statusId+'">'+(lang==="ar"?"جارٍ البحث عن نشرات الدواء الرسمية...":"Searching official medicine labels...")+'</p>');
  const stillOpen=()=>!$("#drugModal").classList.contains("hidden")&&$("#modalDrugName").dataset.lookupId===String(id);
  $("#modalDrugName").dataset.lookupId=String(id);
- try{
-  let result={data:[]};
-  if(item.rxcui){
-   const byRxCui=await fetch("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?rxcui="+encodeURIComponent(item.rxcui)+"&pagesize=10",{headers:{Accept:"application/json"}});
-   if(byRxCui.ok)result=await byRxCui.json();
-  }
-  if(!Array.isArray(result.data)||!result.data.length){
-   const byName=await fetch("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name="+encodeURIComponent(term)+"&name_type=generic&pagesize=10",{headers:{Accept:"application/json"}});
-   if(!byName.ok)throw new Error("DailyMed HTTP "+byName.status);
-   result=await byName.json();
-  }
-  if(!stillOpen())return;
-  const candidates=Array.isArray(result.data)?result.data:[];
-  const status=$("#"+statusId);
-  if(!candidates.length){
-   if(status)status.textContent=lang==="ar"?"لم نعثر على نشرة مطابقة في DailyMed. عدم ظهور نتيجة لا يعني أن الدواء غير مسجل في العراق.":"No matching DailyMed label was found. This does not establish Iraqi registration status.";
-   host.insertAdjacentHTML("beforeend",'<div class="monograph-source"><a target="_blank" rel="noopener" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(term)+'">'+(lang==="ar"?"فتح بحث النشرات الرسمية":"Search official labels")+'</a></div>');
-   return;
-  }
-  if(status)status.remove();
-  const chooserId="labelChoices";
-  const options=candidates.map((c,i)=>'<button type="button" class="filter-chip" data-label-index="'+i+'" style="white-space:normal;text-align:start;height:auto;padding:10px;margin:4px">'+esc(c.title||term)+(c.published_date?" · "+esc(c.published_date):"")+'</button>').join("");
-  host.insertAdjacentHTML("afterbegin",'<article class="monograph-section" id="'+chooserId+'"><h3>'+(lang==="ar"?"اختر النشرة المطابقة":"Choose the matching label")+'</h3><p>'+(lang==="ar"?"قد تظهر نشرات من شركات وأشكال وتركيزات مختلفة. اختر المنتج الأقرب، ولا تعتبر أي نشرة أمريكية دليلاً على التسجيل العراقي.":"Multiple manufacturers, forms and strengths may appear. Select the closest product; a US label does not prove Iraqi registration.")+'</p><div>'+options+'</div><p class="subtle">'+(lang==="ar"?"عدد النتائج المعروضة: ":"Results shown: ")+candidates.length+'</p></article>');
-  const choice=$("#"+chooserId);
-  choice.addEventListener("click",e=>{
-   const button=e.target.closest("[data-label-index]");
-   if(!button)return;
-   const selected=candidates[Number(button.dataset.labelIndex)];
-   choice.querySelectorAll("[data-label-index]").forEach(b=>b.classList.toggle("active",b===button));
-   loadSelectedLabel(selected,item,id,host,esc,stillOpen);
-  });
-  if(candidates.length===1)choice.querySelector("[data-label-index]")?.click();
- }catch(error){
-  if(!stillOpen())return;
-  const status=$("#"+statusId);
-  if(status)status.textContent=lang==="ar"?"تعذر تحميل النشرة حالياً. افتح رابط البحث الرسمي أدناه.":"Could not retrieve the label right now. Use the official search link below.";
-  host.insertAdjacentHTML("beforeend",'<div class="monograph-source"><a target="_blank" rel="noopener" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+encodeURIComponent(term)+'">DailyMed — '+esc(term)+'</a></div>');
-  console.warn("DailyMed lookup:",error);
- }
+ const searchUrl="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query="+encodeURIComponent(term);
+ const rxUrl=item.rxcui?"https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?rxcui="+encodeURIComponent(item.rxcui):searchUrl;
+ host.insertAdjacentHTML("beforeend",'<article class="monograph-section" id="'+statusId+'"><h3>'+(lang==="ar"?"النشرة الرسمية":"Official medicine labeling")+'</h3><p>'+(lang==="ar"?"لم تتوفر نشرة مطابقة محفوظة لهذا السجل. فتح النشرة مباشرة داخل المتصفح قد يُحجب بسبب قيود الوصول بين المواقع؛ لذلك وفرنا رابط البحث الرسمي المباشر بدلاً من عرض رسالة تحميل مضللة.":"No exact label is cached for this record. In-browser retrieval may be blocked by cross-origin restrictions, so use the official direct search instead of a misleading loading error.")+'</p><p>'+(lang==="ar"?"رقم RxCUI: ":"RxCUI: ")+esc(item.rxcui||id)+'</p><p><a class="primary-btn" target="_blank" rel="noopener" href="'+searchUrl+'">'+(lang==="ar"?"ابحث عن النشرة في DailyMed":"Search DailyMed labels")+'</a></p>'+(item.rxcui?'<p><a target="_blank" rel="noopener" href="'+rxUrl+'">'+(lang==="ar"?"عرض نتيجة API الرسمية":"Open official API result")+'</a></p>':"")+'<p class="subtle">'+(lang==="ar"?"DailyMed مصدر أمريكي ولا يثبت تسجيل الدواء أو توفره في العراق.":"DailyMed is a US source and does not establish Iraqi registration or availability.")+'</p></article>');
 }
 async function loadSelectedLabel(chosen,item,id,host,esc,stillOpen){
  const statusId="selectedLabelStatus";
