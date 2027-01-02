@@ -19,8 +19,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function json(url){const res=await fetch(url,{headers:{Accept:"application/json","User-Agent":"PharmaNex-educational-index/1.0"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.json();}
 async function text(url){const res=await fetch(url,{headers:{Accept:"application/xml","User-Agent":"PharmaNex-educational-index/1.0"}});if(!res.ok)throw new Error("HTTP "+res.status);return res.text();}
 function parseSections(xml){
- const out=[];const re=/<section(?:\\s[^>]*)?>([\\s\\S]*?)<\\/section>/gi;let m;
- while((m=re.exec(xml))){const chunk=m[1];const title=(chunk.match(/<title(?:\\s[^>]*)?>([\\s\\S]*?)<\\/title>/i)||[])[1]||"";const body=(chunk.match(/<text(?:\\s[^>]*)?>([\\s\\S]*?)<\\/text>/i)||[])[1]||"";const clean=s=>s.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#x([0-9a-f]+);/gi,(_,x)=>String.fromCodePoint(parseInt(x,16))).replace(/\\s+/g," ").trim();const t=clean(title),b=clean(body);if(t&&b.length>80)out.push({title:t,text:b.slice(0,12000)});}
+ const out=[];
+ const re=/<section\\b[^>]*>([\\s\\S]*?)<\\/section>/gi;
+ let m;
+ while((m=re.exec(xml))){
+  const chunk=m[1];
+  const title=(chunk.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)||[])[1]||"";
+  const body=(chunk.match(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/i)||[])[1]||"";
+  const clean=s=>s.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#x([0-9a-f]+);/gi,(_,x)=>String.fromCodePoint(parseInt(x,16))).replace(/\\s+/g," ").trim();
+  const t=clean(title),b=clean(body);
+  if(t&&b.length>80)out.push({title:t,text:b.slice(0,12000)});
+ }
  return out;
 }
 const results={generated_at:new Date().toISOString(),source:"NLM DailyMed SPL exact RxCUI lookup",scope:"bounded sample of normalized RxNorm concepts; not complete coverage and not Iraqi registration",attempted:0,matched:0,monographs:{}};
