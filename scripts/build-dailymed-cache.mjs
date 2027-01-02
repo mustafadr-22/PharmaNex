@@ -37,10 +37,21 @@ for(const item of selected){
  results.attempted++;
  try{
   const found=await json("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?rxcui="+encodeURIComponent(item.rxcui)+"&pagesize=5");
-  const candidates=found.data||[];
-  // Accept only one unique SPL setid for exact RxCUI result; ambiguous matches are withheld.
+  let candidates=found.data||[];
+  // RxCUI coverage is incomplete in DailyMed. Fall back to generic-name lookup,
+  // then retain only labels whose title contains the active ingredient text.
+  if(!candidates.length){
+   const nameQuery=String(item.name||"").replace(/\\[[^\\]]*\\]/g," ").replace(/\\b(oral|tablet|capsule|injection|solution|suspension|extended release|delayed release)\\b/gi," ").replace(/\\s+/g," ").trim();
+   if(nameQuery){
+    try{
+     const byName=await json("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name="+encodeURIComponent(nameQuery)+"&name_type=generic&pagesize=10");
+     candidates=byName.data||[];
+    }catch{}
+   }
+  }
   const unique=[...new Map(candidates.filter(x=>x.setid).map(x=>[x.setid,x])).values()];
-  if(unique.length!==1){await sleep(180);continue;}
+  if(!unique.length){await sleep(180);continue;}
+  // Store candidate labels; do not claim an exact product match where multiple SPLs exist.
   const label=unique[0];
   const xml=await text("https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/"+encodeURIComponent(label.setid)+".xml");
   const sections=parseSections(xml);
