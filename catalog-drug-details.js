@@ -4,7 +4,16 @@
 window.catalogDrugDetails = function(item){
  const n=String(item?.name||"").toLowerCase();
  const g=String(item?.generic||"").toLowerCase();
- if(!(/penicillin/.test(n+" "+g)&&/benzathine/.test(n+" "+g))) return null;
+ const text=n+" "+g;
+ const matches=[
+  [/paracetamol|acetaminophen/,"paracetamol"],[/ibuprofen/,"ibuprofen"],
+  [/amoxicillin/,"amoxicillin"],[/azithromycin/,"azithromycin"],
+  [/metformin/,"metformin"],[/atorvastatin/,"atorvastatin"],
+  [/amlodipine/,"amlodipine"],[/omeprazole/,"omeprazole"],
+  [/pantoprazole/,"pantoprazole"],[/ondansetron/,"ondansetron"]
+ ];
+ for(const [pattern,key] of matches){if(pattern.test(text)&&window.drugDetails?.[key])return window.drugDetails[key];}
+ if(!(/penicillin/.test(text)&&/benzathine/.test(text))) return null;
  return {
   mechanism:"مضاد حيوي من عائلة البيتا-لاكتام. يرتبط ببروتينات ربط البنسلين ويثبط بناء طبقة الببتيدوغليكان في جدار الخلية البكتيرية أثناء تكاثرها؛ فيؤدي إلى ضعف الجدار وموت البكتيريا الحساسة. صيغة البنزاثين بطيئة الذوبان وتتحرر تدريجياً من موضع الحقن العضلي، لذلك تعطي مستويات ممتدة وليست بديلاً عن أشكال البنسلين الأخرى في كل الحالات.",
   uses:"بحسب نشرة Bicillin L-A الأمريكية: عدوى الجهاز التنفسي العلوي الخفيفة إلى المتوسطة الناتجة عن العقديات الحساسة، وبعض حالات الزهري، والياوز والبيجل والبينتا. كما تُستخدم للوقاية من تكرر الحمى الروماتيزمية/الرقص الروماتيزمي في سياقات محددة. يجب أن يكون الاستخدام وفق التشخيص والحساسية الجرثومية والإرشادات المحلية؛ هذه الاستطبابات تخص المنتج المرجعي المذكور ولا تثبت مطابقة العبوة العراقية لهذا المنتج.",
