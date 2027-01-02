@@ -21,7 +21,7 @@ const catalogItems=new Map();
 function openDrug(id){
  const item=catalogItems.get(String(id));
  const d=medicines.find(x=>x.id===String(id))||medicines.find(x=>item&&x.name.toLowerCase()===String(item.name||"").toLowerCase());
- const x=d?window.drugDetails?.[d.id]:null;
+ const x=d?window.drugDetails?.[d.id]:(item?window.catalogDrugDetails?.(item):null);
  const name=d?(lang==="ar"?d.ar:d.name):(item?.name||String(id));
  $("#modalDrugName").textContent=name;
  $("#modalDrugGeneric").textContent=d?(lang==="ar"?"الاسم العلمي: "+d.arGeneric:"Generic name: "+d.generic):(lang==="ar"?"المفهوم الدوائي: "+(item?.generic||item?.name||"غير محدد"):"Drug concept: "+(item?.generic||item?.name||"Not specified"));
