@@ -34,7 +34,33 @@ function openDrug(id){
   $("#modalDetails").innerHTML='<article class="monograph-section"><h3>'+(lang==="ar"?"ملخص السجل":"Record summary")+'</h3><p>'+(lang==="ar"?"هذا سجل لمفهوم دوائي من فهرس RxNorm. لا تتوفر له حالياً نشرة محلية مراجعة أو تفاصيل سريرية موثقة داخل المنصة.":"This is an RxNorm medicine concept. A reviewed local leaflet and verified clinical monograph are not currently available.")+'</p></article><article class="monograph-section"><h3>'+(lang==="ar"?"حالة التحقق":"Verification status")+'</h3><p>'+(lang==="ar"?"غير متحقق من التسجيل أو التوفر في العراق. لا تستنتج الجرعات أو الاستعمالات من هذا السجل.":"Iraqi registration and availability are unverified. Do not infer doses or indications from this record.")+'</p><p>RxCUI: '+esc(item?.rxcui||id)+'</p></article><div class="monograph-source"><b>'+(lang==="ar"?"المصدر":"Source")+'</b><p>NLM RxNorm</p></div>';
  }
  $("#drugModal").classList.remove("hidden");
- if(!x && item) loadDailyMedMonograph(item,id);
+ if(!x && item) loadCachedDailyMed(item,id);
+}
+let dailyMedCachePromise=null;
+async function loadCachedDailyMed(item,id){
+ const host=$("#modalDetails");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const stillOpen=()=>!$("#drugModal").classList.contains("hidden")&&$("#modalDrugName").dataset.lookupId===String(id);
+ $("#modalDrugName").dataset.lookupId=String(id);
+ host.insertAdjacentHTML("afterbegin",'<p class="empty-state" id="cachedLabelStatus">'+(lang==="ar"?"جارٍ البحث عن النشرة المطابقة...":"Looking for a matching official label...")+'</p>');
+ try{
+  if(!dailyMedCachePromise)dailyMedCachePromise=fetch("./data/dailymed-monographs.json?v=20270102",{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const data=await dailyMedCachePromise;
+  if(!stillOpen())return;
+  const mon=data?.monographs?.[String(item.rxcui)];
+  const status=$("#cachedLabelStatus");
+  if(status)status.remove();
+  if(mon&&Array.isArray(mon.sections)&&mon.sections.length){
+   const sections=mon.sections.map(x=>'<article class="monograph-section"><h3>'+esc(x.title)+'</h3><p>'+esc(x.text)+'</p></article>').join("");
+   host.insertAdjacentHTML("beforeend",'<article class="monograph-section"><h3>'+(lang==="ar"?"النشرة الرسمية المطابقة":"Matched official label")+'</h3><p>'+esc(mon.label_title)+' · '+esc(mon.published_date||"")+'</p><p>'+(lang==="ar"?"محتوى مستخرج من نشرة أمريكية. لا يثبت التسجيل أو التوفر في العراق. طابق المنتج والتركيز والشكل مع العبوة الفعلية.":"Content extracted from a US label. This does not establish Iraqi registration or availability. Match the actual product, strength and dosage form.")+'</p><a target="_blank" rel="noopener" href="'+esc(mon.label_url)+'">DailyMed — '+esc(mon.setid)+'</a></article>'+sections);
+  }else{
+   host.insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"لم تتوفر نشرة مطابقة محفوظة لهذا السجل بعد؛ لن نعرض معلومات علاجية تخمينية.":"No exact matched label is cached for this concept yet; unverified treatment details are withheld.")+'</p>');
+   loadDailyMedMonograph(item,id);
+  }
+ }catch(error){
+  const status=$("#cachedLabelStatus");if(status)status.remove();
+  host.insertAdjacentHTML("beforeend",'<p class="empty-state">'+(lang==="ar"?"تعذر تحميل قاعدة النشرات حالياً.":"The label cache is currently unavailable.")+'</p>');
+ }
 }
 async function loadDailyMedMonograph(item,id){
  const host=$("#modalDetails");
