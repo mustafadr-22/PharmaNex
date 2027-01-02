@@ -1,1 +1,18 @@
 .search-wrap{flex-wrap:wrap}.search-wrap #searchNote{flex-basis:100%;margin:0;font-size:11px;color:#71869a}.drug-results{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:440px;overflow:auto}.drug-item{border:1px solid #e3edf3;background:#fbfdff;border-radius:10px;padding:12px;text-align:right;cursor:pointer;color:#15334d;display:flex;justify-content:space-between;gap:10px;align-items:center}.drug-item:hover{border-color:#69bfd4;background:#f1fbfd}.drug-item b{display:block;font-size:12px;line-height:1.6}.drug-item small{display:block;color:#8498a7;font-size:9px;margin-top:4px}.type-tag{white-space:nowrap;border-radius:6px;background:#e8f4f9;color:#087eaa;padding:5px 7px;font-size:9px}.count-pill{background:#e4f4fa;color:#087eaa;padding:9px 14px;border-radius:20px;font-size:11px}.filter-row{display:flex;gap:8px;margin:0 0 16px}.filter{border:1px solid #e3edf3;background:#fff;color:#577286;border-radius:8px;padding:9px 14px;font:inherit;font-size:11px;cursor:pointer}.filter.active{background:#087eaa;color:#fff}.drug-profile{border:1px solid #cfe4ed;background:#f7fcfe;border-radius:12px;padding:16px;margin-top:12px}.drug-profile h3{margin:0 0 8px}.drug-profile p{font-size:11px;line-height:1.8}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.profile-grid div{background:#fff;border:1px solid #e3edf3;padding:10px;border-radius:8px}.profile-grid b,.profile-grid span{display:block;font-size:10px;line-height:1.7}.profile-grid b{color:#087eaa}.cat{cursor:pointer}.empty{padding:12px;color:#71869a}@media(max-width:700px){.drug-results,.profile-grid{grid-template-columns:1fr}}
+/* Expanded educational monograph layout */
+.drug-profile{margin-top:20px;padding:clamp(18px,3vw,30px);border:1px solid #d5e6eb;border-radius:22px;background:linear-gradient(145deg,#f8fcfe,#eef7fa);color:#17364a;text-align:right}
+.profile-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.profile-kicker{display:block;color:#1685a0;font-size:11px;font-weight:800;letter-spacing:1.4px;margin-bottom:8px}
+.profile-top h3{font-size:clamp(21px,3vw,29px);line-height:1.5;margin:0 0 8px;overflow-wrap:anywhere}
+.profile-top p{color:#647987;margin:0;font-size:14px}
+.review-status{background:#e1f2f5;color:#087c91;border:1px solid #c6e6eb;border-radius:30px;padding:8px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+.monograph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.monograph-field{background:#fff;border:1px solid #e0e9ed;border-radius:15px;padding:16px;min-width:0}
+.monograph-field b,.profile-meta b{display:block;color:#087f98;font-size:14px;margin-bottom:8px}
+.monograph-field p{margin:0;color:#263f50;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
+.profile-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.profile-meta>div{background:#eaf3f6;border-radius:13px;padding:14px;min-width:0}
+.profile-meta span{font-size:13px;line-height:1.8;color:#385365;overflow-wrap:anywhere}
+.profile-meta a{color:#087f98;text-decoration:underline}
+.profile-warning{margin:16px 0 0;padding:14px 16px;border-right:4px solid #d39b3c;background:#fff8e9;border-radius:10px;color:#77551c;font-size:13px;line-height:1.9}
+@media(max-width:620px){.monograph-grid,.profile-meta{grid-template-columns:1fr}.profile-top{display:block}.review-status{display:inline-block;margin-top:12px}}
